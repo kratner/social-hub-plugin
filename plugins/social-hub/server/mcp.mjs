@@ -28309,7 +28309,7 @@ ${"  ".repeat(Math.max(0, (r.depth ?? 1) - 1))}  ${r.permalink}` : ""}`, account
     name: "post.create",
     title: "Create a post",
     readOnly: !1,
-    description: 'Creates a post for one or more accounts. action "draft" (default) only saves it; "schedule" publishes at "at"; "now" publishes within a minute. Scheduling or posting now publishes to the real accounts: only do that when the person asked for it. Media: local file paths (uploaded first) or media_ids.',
+    description: `Creates a post for one or more accounts. action "draft" (default) only saves it; "schedule" publishes at "at"; "now" publishes at the worker's next run (every 5 minutes, on the :00, :05, :10 \u2026). Scheduling or posting now publishes to the real accounts: only do that when the person asked for it. Media: local file paths (uploaded first) or media_ids.`,
     input: {
       content: external_exports.string(),
       accounts: ids.min(1).describe("Account ids from accounts.list"),
@@ -28355,7 +28355,7 @@ ${postDetail(p)}`
     title: "Retry failed accounts",
     readOnly: !1,
     positional: ["id"],
-    description: "Re-queues the accounts a post failed on (the worker tries again within a minute). Accounts that already published are left alone.",
+    description: "Re-queues the accounts a post failed on (the worker tries again at its next run, within 5 minutes). Accounts that already published are left alone.",
     input: { id: external_exports.number().int() },
     run: async ({ id }) => withoutAvatars((await api("POST", `/api/posts/${id}/retry`)).post),
     text: (p) => `Post #${p.id} re-queued
@@ -28366,7 +28366,7 @@ ${postDetail(p)}`
     title: "Post to more accounts",
     readOnly: !1,
     positional: ["id"],
-    description: 'Sends a post that already went out (or is scheduled) to more accounts: the same text and media, as new accounts on the same post, now or at "at". Accounts already on the post are refused. It goes to the real accounts: only when the person asked for it. For different text, or platform options (YouTube title, Pinterest board), create a new post instead.',
+    description: `Sends a post that already went out (or is scheduled) to more accounts: the same text and media, as new accounts on the same post, at the worker's next run (within 5 minutes) or at "at". Accounts already on the post are refused. It goes to the real accounts: only when the person asked for it. For different text, or platform options (YouTube title, Pinterest board), create a new post instead.`,
     input: {
       id: external_exports.number().int(),
       accounts: external_exports.array(external_exports.number().int()).min(1).describe("Account ids to add"),
@@ -28383,7 +28383,7 @@ ${postDetail(p)}`
     title: "Edit or publish a post",
     readOnly: !1,
     positional: ["id"],
-    description: `Changes a post that hasn't gone out yet (draft, scheduled or failed): its text, accounts, media, labels or topic. Anything left out stays as it is. action "draft" keeps it a draft, "schedule" publishes at "at", "now" publishes the existing post within a minute (no duplicate post). Posting or scheduling goes to the real accounts: only when the person asked for it. Posts that already went out can't be edited.`,
+    description: `Changes a post that hasn't gone out yet (draft, scheduled or failed): its text, accounts, media, labels or topic. Anything left out stays as it is. action "draft" keeps it a draft, "schedule" publishes at "at", "now" publishes the existing post at the worker's next run, within 5 minutes (no duplicate post). Posting or scheduling goes to the real accounts: only when the person asked for it. Posts that already went out can't be edited.`,
     input: {
       id: external_exports.number().int(),
       content: external_exports.string().optional(),
