@@ -1,6 +1,6 @@
 {
   "name": "social-hub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Connects Claude Code to your Social Hub workspace: list accounts, draft, schedule, move and delete posts, read comments, and report analytics.",
   "author": { "name": "Keith Ratner", "url": "https://github.com/kratner" },
   "homepage": "https://social.keithratner.live",

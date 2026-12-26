@@ -28362,6 +28362,23 @@ ${postDetail(p)}`
 ${postDetail(p)}`
   }),
   tool({
+    name: "post.add_accounts",
+    title: "Post to more accounts",
+    readOnly: !1,
+    positional: ["id"],
+    description: 'Sends a post that already went out (or is scheduled) to more accounts: the same text and media, as new accounts on the same post, now or at "at". Accounts already on the post are refused. It goes to the real accounts: only when the person asked for it. For different text, or platform options (YouTube title, Pinterest board), create a new post instead.',
+    input: {
+      id: external_exports.number().int(),
+      accounts: external_exports.array(external_exports.number().int()).min(1).describe("Account ids to add"),
+      at: external_exports.string().optional().describe("When: 2026-12-12 09:00 (local) or ISO with offset; leave out for now")
+    },
+    run: async ({ id, accounts, at }) => withoutAvatars((await api("POST", `/api/posts/${id}/targets`, {
+      body: at ? { account_ids: accounts, action: "schedule", scheduled_at: toIso(at) } : { account_ids: accounts, action: "now" }
+    })).post),
+    text: (p) => `Post #${p.id}: accounts added
+${postDetail(p)}`
+  }),
+  tool({
     name: "post.update",
     title: "Edit or publish a post",
     readOnly: !1,
