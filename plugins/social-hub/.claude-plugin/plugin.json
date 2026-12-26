@@ -1,11 +1,18 @@
 {
   "name": "social-hub",
-  "version": "1.1.1",
-  "description": "Connects Claude Code to your Social Hub workspace: list accounts, draft, schedule, move and delete posts, read comments, and report analytics.",
-  "author": { "name": "Keith Ratner", "url": "https://github.com/kratner" },
-  "homepage": "https://social.keithratner.live",
+  "version": "1.2.0",
+  "description": "Connects Claude Code to your Social Hub (hosted at social.fourounces.live or on your own server): list accounts, draft, schedule, move and delete posts, read comments, report analytics, and check a self-hosted server's setup.",
+  "author": {
+    "name": "Keith Ratner",
+    "url": "https://github.com/kratner"
+  },
+  "homepage": "https://social.fourounces.live",
   "repository": "https://github.com/kratner/social-hub-plugin",
-  "keywords": ["social media", "scheduling", "mcp"],
+  "keywords": [
+    "social media",
+    "scheduling",
+    "mcp"
+  ],
   "userConfig": {
     "api_token": {
       "type": "string",
@@ -17,14 +24,17 @@
     "server_url": {
       "type": "string",
       "title": "Social Hub address",
-      "description": "Leave as is unless your Social Hub runs somewhere else.",
-      "default": "https://social.keithratner.live"
+      "description": "The address you open Social Hub at: https://social.fourounces.live, or your own (e.g. https://social.yourcompany.com).",
+      "required": true
     }
   },
   "mcpServers": {
     "social-hub": {
       "command": "node",
-      "args": ["--no-warnings", "${CLAUDE_PLUGIN_ROOT}/server/mcp.mjs"],
+      "args": [
+        "--no-warnings",
+        "${CLAUDE_PLUGIN_ROOT}/server/mcp.mjs"
+      ],
       "env": {
         "SOCIAL_HUB_TOKEN": "${user_config.api_token}",
         "SOCIAL_HUB_URL": "${user_config.server_url}"

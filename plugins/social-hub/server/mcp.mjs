@@ -28046,7 +28046,7 @@ async function serveMcp(o) {
 import { readFileSync, writeFileSync, mkdirSync, chmodSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
-var DEFAULT_URL = "https://social.keithratner.live", CONFIG_PATH = process.env.SOCIAL_HUB_CONFIG || join(homedir(), ".config", "social-hub", "config.json");
+var CONFIG_PATH = process.env.SOCIAL_HUB_CONFIG || join(homedir(), ".config", "social-hub", "config.json");
 function readConfig() {
   try {
     return JSON.parse(readFileSync(CONFIG_PATH, "utf8"));
@@ -28056,7 +28056,7 @@ function readConfig() {
 }
 function settings() {
   let cfg = readConfig();
-  return { url: (process.env.SOCIAL_HUB_URL || cfg.url || DEFAULT_URL).replace(/\/+$/, ""), token: process.env.SOCIAL_HUB_TOKEN || cfg.token || null };
+  return { url: (process.env.SOCIAL_HUB_URL || cfg.url || "").replace(/\/+$/, ""), token: process.env.SOCIAL_HUB_TOKEN || cfg.token || null };
 }
 var ApiError = class extends Error {
   status;
@@ -28067,6 +28067,7 @@ var ApiError = class extends Error {
 };
 async function api(method, path, opts = {}) {
   let { url: url2, token: saved } = settings(), token = opts.token ?? saved;
+  if (!url2) throw new Error("Which Social Hub? Run `social-hub login --url https://your-social-hub` (the address you open in the browser) or set SOCIAL_HUB_URL.");
   if (!token) throw new Error("No Social Hub token. Make one in Settings \u2192 API tokens, then run `social-hub login` or set SOCIAL_HUB_TOKEN.");
   let qs = new URLSearchParams();
   for (let [k, v] of Object.entries(opts.query ?? {})) v != null && v !== "" && qs.set(k, Array.isArray(v) ? v.join(",") : String(v));
@@ -28226,6 +28227,29 @@ ${"  ".repeat(Math.max(0, (r.depth ?? 1) - 1))}  ${r.permalink}` : ""}`, account
     description: "The token's user, workspace and role in Social Hub.",
     run: () => api("GET", "/api/me"),
     text: (m) => `${m.user?.name} <${m.user?.email}> \xB7 workspace ${m.workspaces?.find((w) => w.id === m.workspace_id)?.name ?? m.workspace_id} \xB7 role ${m.role}`
+  }),
+  tool({
+    name: "setup.check",
+    title: "Check the server setup",
+    readOnly: !0,
+    description: 'For whoever runs this copy of Social Hub (server admins only): what the server still needs and how to fix each gap. Covers PHP, APP_URL, APP_KEY, the database and migrations, who may sign up, the Terms/Privacy pages, the uploads folder and whether the cron jobs run. For each platform it lists which .env keys are set (never their values), the developer console and the exact redirect/callback URLs to paste there. With probe, it also asks Google, Meta and TikTok whether the app keys are valid. Walk the user through the "fix" lines one at a time; keys go into server/.env on the server, never into chat.',
+    input: { probe: external_exports.boolean().optional().describe("Also test the Google, Meta and TikTok app keys with the platforms (network calls from the server)") },
+    run: ({ probe }) => api("GET", "/api/setup", { query: probe ? { probe: 1 } : {} }),
+    text: (r) => {
+      let icon = { ok: "\u2713", warn: "!", fail: "\u2717", info: "\xB7" }, lines = [`Setup check for ${r.app_url ?? "(APP_URL not set)"}`], area = "";
+      for (let c of r.checks ?? [])
+        c.area !== area && (area = c.area, lines.push(area.toUpperCase())), lines.push(`  ${icon[c.status] ?? "\xB7"} ${c.name}: ${c.detail}`), c.fix && c.status !== "ok" && lines.push(`      \u2192 ${c.fix}`);
+      area !== "platforms" && lines.push("PLATFORMS");
+      for (let p of r.platforms ?? []) {
+        let missing = p.keys.filter((k) => !k.set).map((k) => k.name);
+        lines.push(`  ${missing.length ? "\xB7" : icon[p.key_check?.status ?? "info"]} ${p.label}: ${missing.length ? `not set up (missing ${missing.join(", ")})` : "keys set"}`), p.key_check && lines.push(`      ${p.key_check.detail}`), missing.length && lines.push(`      Console: ${p.console}`);
+        for (let u of p.redirect_urls ?? []) lines.push(`      Redirect URL: ${u}`);
+        for (let [label, u] of Object.entries(p.other_urls ?? {})) lines.push(`      ${label}: ${u}`);
+      }
+      let s = r.summary ?? {};
+      return lines.push("", `${s.fail} to fix, ${s.warn} warnings, ${s.platforms_set_up} of ${s.platforms} platforms set up.`), lines.join(`
+`);
+    }
   }),
   tool({
     name: "accounts.list",
@@ -28788,9 +28812,10 @@ async function targets(a) {
 await serveMcp({
   name: "social-hub",
   tools: TOOLS,
-  instructions: `Social Hub (social.keithratner.live): one place to post to and track the user's social accounts.
+  instructions: `Social Hub (the user's own server, set at login): one place to post to and track the user's social accounts.
 Start with social_hub_accounts_list to get account ids. social_hub_post_create saves a draft by default; "schedule" and "now"
 publish to the real accounts, so only use them when the user asked for that post to go out. Use social_hub_post_validate to check
 a post against each platform's rules first. Deleting a published post removes it from the platform too: only when asked.
-Connecting accounts, team changes and API tokens are web-app only.`
+Connecting accounts, team changes and API tokens are web-app only. Whoever runs the server can use social_hub_setup_check
+to see what the server still needs (keys, callback URLs, cron); keys go in server/.env on the server, never in chat.`
 });

@@ -1,12 +1,15 @@
 {
   "name": "social-hub",
   "description": "Social Hub for Claude Code: draft, schedule and report on your social posts by asking Claude.",
-  "owner": { "name": "Keith Ratner", "url": "https://github.com/kratner" },
+  "owner": {
+    "name": "Keith Ratner",
+    "url": "https://github.com/kratner"
+  },
   "plugins": [
     {
       "name": "social-hub",
       "source": "./plugins/social-hub",
-      "description": "Connects Claude Code to your Social Hub workspace (social.keithratner.live): accounts, posts, comments, topics and analytics."
+      "description": "Connects Claude Code to your Social Hub (social.fourounces.live or your own server): accounts, posts, comments, topics, analytics and setup checks."
     }
   ]
 }
