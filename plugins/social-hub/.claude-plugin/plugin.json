@@ -1,0 +1,34 @@
+{
+  "name": "social-hub",
+  "version": "1.0.0",
+  "description": "Connects Claude Code to your Social Hub workspace: list accounts, draft, schedule, move and delete posts, read comments, and report analytics.",
+  "author": { "name": "Keith Ratner", "url": "https://github.com/kratner" },
+  "homepage": "https://social.keithratner.live",
+  "repository": "https://github.com/kratner/social-hub-plugin",
+  "keywords": ["social media", "scheduling", "mcp"],
+  "userConfig": {
+    "api_token": {
+      "type": "string",
+      "title": "Social Hub API token",
+      "description": "Make one in Social Hub: Settings → API tokens (starts with shp_).",
+      "sensitive": true,
+      "required": true
+    },
+    "server_url": {
+      "type": "string",
+      "title": "Social Hub address",
+      "description": "Leave as is unless your Social Hub runs somewhere else.",
+      "default": "https://social.keithratner.live"
+    }
+  },
+  "mcpServers": {
+    "social-hub": {
+      "command": "node",
+      "args": ["--no-warnings", "${CLAUDE_PLUGIN_ROOT}/server/mcp.mjs"],
+      "env": {
+        "SOCIAL_HUB_TOKEN": "${user_config.api_token}",
+        "SOCIAL_HUB_URL": "${user_config.server_url}"
+      }
+    }
+  }
+}
